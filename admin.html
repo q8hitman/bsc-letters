@@ -117,7 +117,7 @@
   const demo = new URLSearchParams(location.search).has('demo');
   const $ = id => document.getElementById(id);
   let state = { messages: [], doctors: [] };
-  let filter = 'wait', query = '', confirmId = null;
+  let filter = 'wait', query = '', confirmId = null, confirmDoc = null;
 
   const DEMO = {
     ok: true,
@@ -139,6 +139,7 @@
     const m = s.messages.find(x => x.id === p.id);
     if (p.action === 'update' && m){ if ('doctor' in p){ m.doctor = p.doctor; if (!p.doctor) m.approved = false; } if ('approved' in p){ if (p.approved && !m.doctor) return { ok:false, error:'needDoctor' }; m.approved = p.approved; } }
     if (p.action === 'delete') s.messages = s.messages.filter(x => x.id !== p.id);
+    if (p.action === 'removeDoctor'){ s.doctors = s.doctors.filter(d => d.name !== p.name); s.messages.forEach(x => { if (x.doctor === p.name){ x.doctor = ''; x.approved = false; } }); }
     if (p.action === 'addDoctor' && !s.doctors.some(d => d.name === p.name)) s.doctors.push({ name: p.name, link: 'https://q8hitman.github.io/bsc-letters/letter.html?d=demo' + s.doctors.length });
     s.doctors.forEach(d => d.approved = s.messages.filter(x => x.approved && x.doctor === d.name).length);
     s.ok = true; return Promise.resolve(s);
@@ -242,7 +243,20 @@
       const inp = el('input'); inp.readOnly = true; inp.value = d.link; inp.setAttribute('aria-label', 'رابط ' + d.name);
       const cp = el('button', 'copy', 'نسخ'); cp.type = 'button';
       cp.onclick = async () => { try { await navigator.clipboard.writeText(d.link); toast('انسخ رابط ' + d.name); } catch(_) { inp.select(); toast('انسخ الرابط المظلل'); } };
-      lr.append(inp, cp); box.append(row, lr); docs.append(box);
+      lr.append(inp, cp); box.append(row, lr);
+      if (confirmDoc === d.name){
+        const c = el('div', 'confirm', 'تشيل الدكتور؟ رسايله ترجع بدون دكتور.');
+        const yes = el('button', 'copy', 'إيه، شيله'); yes.type = 'button';
+        const no = el('button', 'copy', 'لا'); no.type = 'button'; no.style.background = 'var(--paper)';
+        yes.onclick = () => { confirmDoc = null; act({ action: 'removeDoctor', name: d.name }, box); };
+        no.onclick = () => { confirmDoc = null; render(); };
+        c.append(yes, no); box.append(c);
+      } else {
+        const rm = el('button', 'addfix', 'إزالة الدكتور'); rm.type = 'button'; rm.style.alignSelf = 'flex-start'; rm.style.color = 'var(--pink-deep)';
+        rm.onclick = () => { confirmDoc = d.name; render(); };
+        box.append(rm);
+      }
+      docs.append(box);
     });
   }
 

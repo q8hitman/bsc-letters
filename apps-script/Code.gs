@@ -142,6 +142,24 @@ function admin(b) {
     return listAll(m, d);
   }
 
+  if (b.action === 'removeDoctor') {
+    const name = String(b.name || '').trim();
+    const n = d.getLastRow();
+    if (n >= 2) {
+      const names = d.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim());
+      for (let i = names.length - 1; i >= 0; i--) if (names[i] === name) d.deleteRow(i + 2);
+    }
+    const last = m.getLastRow();
+    if (last >= 2) {
+      const r = m.getRange(2, C.DOCTOR, last - 1, 2);
+      const v = r.getValues();
+      let changed = false;
+      v.forEach(x => { if (String(x[0]).trim() === name) { x[0] = ''; x[1] = false; changed = true; } });
+      if (changed) r.setValues(v);
+    }
+    return listAll(m, d);
+  }
+
   const row = findRow(m, String(b.id || ''));
   if (!row) return { ok: false, error: 'gone' };
 
