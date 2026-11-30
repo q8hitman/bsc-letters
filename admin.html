@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>مراجعة الرسائل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Layout: header band → stats + filters → message cards (left) and doctors panel (right on desktop) */
+  :root{ --ok:#2f9e44; --ok-bg:#d8f5dd; --wait:#b7791f; --wait-bg:#fff3a6; }
+  main.admin{display:block;max-width:1180px;margin-inline:auto;padding-block:20px 90px}
+  .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .top h1{font-size:clamp(40px,10vw,64px);-webkit-text-stroke:7px var(--ink);text-shadow:0 5px 0 var(--ink);text-align:right}
+  .top h1 small{font-size:.42em}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+  .stat{font-family:var(--body);font-weight:800;font-size:15px;border:3px solid var(--ink);border-radius:999px;padding:6px 14px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);font-variant-numeric:tabular-nums}
+  .stat.wait{background:var(--wait-bg)} .stat.ok{background:var(--ok-bg)}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .tab{font-family:var(--display);font-size:18px;border:3px solid var(--ink);border-radius:12px;padding:6px 16px 2px;background:transparent;cursor:pointer;color:var(--ink)}
+  .tab[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .tab:focus-visible{outline:3px dashed var(--night);outline-offset:3px}
+  .search{flex:1 1 200px;min-width:0;font-family:var(--body);font-weight:700;font-size:15px;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+
+  .layout{display:grid;gap:26px;align-items:start}
+  @media (min-width: 960px){ .layout{grid-template-columns:minmax(0,1fr) 340px} .side{position:sticky;top:16px} }
+
+  .list{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .card{background:var(--paper);border:4px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;position:relative}
+  .card.ok{border-color:var(--ok);box-shadow:6px 6px 0 var(--ok)}
+  .card-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:3px dashed #e3d7ee;font-family:var(--body);font-size:14px;color:var(--muted)}
+  .card-head b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--ink)}
+  .pill{font-family:var(--body);font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;border:2px solid currentColor}
+  .pill.wait{color:var(--wait);background:var(--wait-bg)} .pill.ok{color:var(--ok);background:var(--ok-bg)}
+  .card-body{padding:6px 18px 6px;background-image:repeating-linear-gradient(180deg,transparent 0 41px,var(--line) 41px 43px)}
+  .card-body p{margin:0;font-family:var(--hand);font-size:clamp(19px,4.8vw,23px);line-height:43px;color:var(--pen);white-space:pre-wrap;overflow-wrap:anywhere}
+  .card-body .from{font-family:var(--display);color:var(--pink-deep);font-size:20px;text-align:left;line-height:43px}
+  .card-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:#fff6fa;border-top:3px solid var(--ink)}
+  .card-foot label{font-family:var(--body);font-weight:800;font-size:14px}
+  select{font-family:var(--body);font-weight:700;font-size:15px;border:3px solid var(--ink);border-radius:10px;padding:6px 8px;background:var(--paper);color:var(--ink);max-width:100%;min-width:0;flex:1 1 170px}
+  select:focus-visible{outline:3px dashed var(--night);outline-offset:3px}
+  .sm{font-size:17px;padding:6px 14px 2px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+  .sm:hover{box-shadow:4px 4px 0 var(--ink)}
+  .approve{background:var(--green)} .card.ok .approve{background:var(--paper)}
+  .del{background:var(--paper);color:var(--pink-deep)}
+  .confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--body);font-weight:800;font-size:14px;color:var(--pink-deep)}
+  .confirm .yes{background:var(--pink-deep);color:var(--paper)}
+  .addfix{font-family:var(--body);font-weight:700;font-size:13px;background:none;border:0;color:var(--night);text-decoration:underline;cursor:pointer;padding:0}
+  .busy{opacity:.55;pointer-events:none}
+
+  .side .panel-box{background:var(--paper);border:4px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);padding:16px}
+  .side h2{margin:0 0 4px;font-weight:400;font-size:26px}
+  .side .help{font-family:var(--body);font-size:14px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+  .doc{border-top:2px dashed #e3d7ee;padding:10px 0;display:flex;flex-direction:column;gap:6px}
+  .doc-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .doc-row span{font-size:19px;overflow-wrap:anywhere}
+  .doc-row em{font-style:normal;font-family:var(--body);font-weight:800;font-size:13px;color:var(--ok);white-space:nowrap}
+  .linkrow{display:flex;gap:6px;min-width:0}
+  .linkrow input{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:2px solid #d9cbe6;border-radius:8px;padding:5px 6px;background:#faf6fd;color:var(--muted);direction:ltr}
+  .copy{font-family:var(--body);font-weight:800;font-size:13px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);padding:4px 10px;cursor:pointer;color:var(--ink)}
+  .add{display:flex;gap:8px;margin-top:12px}
+  .add input{flex:1;min-width:0;font-family:var(--body);font-weight:700;font-size:15px;border:3px solid var(--ink);border-radius:10px;padding:7px 10px;background:var(--paper)}
+
+  .empty,.gate{font-family:var(--body);font-weight:700;color:var(--night);text-align:center;padding:40px 16px;font-size:17px;line-height:1.7}
+  .gate h2{font-family:var(--display);font-weight:400;font-size:34px;margin:0 0 6px;color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);font-family:var(--body);font-weight:700;font-size:15px;border-radius:12px;padding:10px 18px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+  .demo{font-family:var(--body);font-weight:800;font-size:13px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:4px 12px}
+</style>
+</head>
+<body>
+<div class="airmail" aria-hidden="true"></div>
+<main class="admin" id="app">
+  <div class="top">
+    <h1>مراجعة الرسائل<small>رسائل الطلبة لدكاترتهم</small></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="demo" id="demoTag" hidden>مثال للعرض</span>
+      <button class="btn sm" id="refresh" type="button">↻ تحديث</button>
+    </div>
+  </div>
+
+  <div id="gate" class="gate" hidden></div>
+
+  <div id="ui" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="group" aria-label="عرض">
+      <button class="tab" type="button" data-f="wait" aria-pressed="true">بانتظار المراجعة</button>
+      <button class="tab" type="button" data-f="ok" aria-pressed="false">موافق عليها</button>
+      <button class="tab" type="button" data-f="all" aria-pressed="false">الكل</button>
+      <input class="search" id="q" type="search" placeholder="ابحث باسم دكتور أو كلمة…" aria-label="بحث">
+    </div>
+    <div class="layout">
+      <div class="list" id="list"></div>
+      <aside class="side">
+        <div class="panel-box">
+          <h2>الدكاترة وروابطهم</h2>
+          <p class="help">أضف الدكتور هني مرة وحدة، وبعدين اختاره لكل رسالة. انسخ رابطه ودزه له بعد ما توافقون على رسايله.</p>
+          <div id="docs"></div>
+          <form class="add" id="addForm">
+            <input id="newDoc" type="text" maxlength="80" placeholder="مثلاً: د. فاطمة العلي" aria-label="اسم دكتور جديد">
+            <button class="btn sm" type="submit">إضافة</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<div class="skyline" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(() => {
+  const key = (location.hash.match(/k=([a-f0-9]{16,64})/) || [])[1] || '';
+  const demo = new URLSearchParams(location.search).has('demo');
+  const $ = id => document.getElementById(id);
+  let state = { messages: [], doctors: [] };
+  let filter = 'wait', query = '', confirmId = null;
+
+  const DEMO = {
+    ok: true,
+    doctors: [ { name: 'د. فاطمة العلي', link: 'https://q8hitman.github.io/bsc-letters/letter.html?d=demo1' }, { name: 'د. خالد الرشيد', link: 'https://q8hitman.github.io/bsc-letters/letter.html?d=demo2' } ],
+    messages: [
+      { id: 'a1', time: new Date(Date.now() - 6e5).toISOString(), typed: 'دكتورة فاطمه', text: 'شكراً لأنك خليتيني أحب الوراثة. كل محاضرة كانت قصة.', name: 'نورة', doctor: '', approved: false },
+      { id: 'a2', time: new Date(Date.now() - 36e5).toISOString(), typed: 'د. خالد', text: 'أحسن دكتور بالكلية، شكراً على صبرك علينا بالمختبر.', name: '', doctor: 'د. خالد الرشيد', approved: true },
+      { id: 'a3', time: new Date(Date.now() - 72e5).toISOString(), typed: 'دكتور الكيمياء', text: 'شكراً', name: 'x', doctor: '', approved: false }
+    ]
+  };
+
+  async function call(payload){
+    if (demo) return demoCall(payload);
+    const res = await BSC.send(Object.assign({ key }, payload));
+    return res;
+  }
+  function demoCall(p){
+    const s = JSON.parse(JSON.stringify(state.messages.length || state.doctors.length ? state : DEMO));
+    const m = s.messages.find(x => x.id === p.id);
+    if (p.action === 'update' && m){ if ('doctor' in p){ m.doctor = p.doctor; if (!p.doctor) m.approved = false; } if ('approved' in p){ if (p.approved && !m.doctor) return { ok:false, error:'needDoctor' }; m.approved = p.approved; } }
+    if (p.action === 'delete') s.messages = s.messages.filter(x => x.id !== p.id);
+    if (p.action === 'addDoctor' && !s.doctors.some(d => d.name === p.name)) s.doctors.push({ name: p.name, link: 'https://q8hitman.github.io/bsc-letters/letter.html?d=demo' + s.doctors.length });
+    s.doctors.forEach(d => d.approved = s.messages.filter(x => x.approved && x.doctor === d.name).length);
+    s.ok = true; return Promise.resolve(s);
+  }
+
+  function toast(t){
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; el.setAttribute('role', 'status');
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
+  }
+  const ERR = { needDoctor: 'اختار الدكتور أول قبل الموافقة.', gone: 'هالرسالة انمسحت من قبل. حدّث الصفحة.', doctor: 'هالدكتور مو في القائمة.', name: 'اكتب اسم الدكتور كامل.', denied: 'الرابط ما يسمح بالمراجعة.' };
+
+  function gate(title, text){
+    $('ui').hidden = true; $('gate').hidden = false;
+    $('gate').innerHTML = '';
+    const h = document.createElement('h2'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = text; p.style.margin = 0;
+    $('gate').append(h, p);
+  }
+
+  function fmtTime(iso){
+    if (!iso) return '';
+    try { return new Intl.DateTimeFormat('ar-KW', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); } catch(_) { return ''; }
+  }
+
+  function apply(res){
+    if (!res || !res.ok){ toast(ERR[res && res.error] || 'صار خطأ، جرّب مرة ثانية.'); return false; }
+    state = { messages: res.messages || [], doctors: res.doctors || [] };
+    render(); return true;
+  }
+
+  async function act(payload, card){
+    if (card) card.classList.add('busy');
+    try { const res = await call(payload); const ok = apply(res); if (ok && payload.action === 'update' && payload.approved) toast('تمت الموافقة ✓'); if (ok && payload.action === 'delete') toast('انحذفت الرسالة'); }
+    catch(_) { toast('ما قدرنا نوصل للشيت. تأكد من الإنترنت.'); if (card) card.classList.remove('busy'); }
+  }
+
+  function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function render(){
+    const wait = state.messages.filter(m => !m.approved).length;
+    const ok = state.messages.length - wait;
+    const stats = $('stats'); stats.textContent = '';
+    stats.append(el('span', 'stat wait', 'بانتظار المراجعة: ' + wait), el('span', 'stat ok', 'موافق عليها: ' + ok), el('span', 'stat', 'الدكاترة: ' + state.doctors.length));
+
+    const q = query.trim();
+    const shown = state.messages.filter(m => (filter === 'all' || (filter === 'ok' ? m.approved : !m.approved)) &&
+      (!q || [m.typed, m.text, m.name, m.doctor].some(v => (v || '').includes(q))));
+
+    const list = $('list'); list.textContent = '';
+    if (!shown.length){
+      list.append(el('div', 'empty', state.messages.length ? 'ما فيه رسايل هني.' : 'ما وصلت رسايل للحين. أول ما يرسل طالب بتطلع هني.'));
+    }
+    const docNames = state.doctors.map(d => d.name);
+    shown.forEach(m => {
+      const card = el('article', 'card' + (m.approved ? ' ok' : ''));
+      const head = el('div', 'card-head');
+      const who = el('div'); who.append('كتب الطالب: '); who.append(el('b', '', m.typed || '—'));
+      const meta = el('div'); meta.style.display = 'flex'; meta.style.gap = '10px'; meta.style.alignItems = 'center';
+      meta.append(el('span', '', fmtTime(m.time)), el('span', 'pill ' + (m.approved ? 'ok' : 'wait'), m.approved ? '✓ موافق عليها' : 'بانتظار المراجعة'));
+      head.append(who, meta);
+
+      const body = el('div', 'card-body');
+      body.append(el('p', '', m.text), el('div', 'from', '— ' + (m.name || 'طالب/ة')));
+
+      const foot = el('div', 'card-foot');
+      if (confirmId === m.id){
+        const c = el('div', 'confirm', 'تحذف الرسالة نهائياً؟');
+        const yes = el('button', 'btn sm yes', 'إيه، احذفها'); yes.type = 'button';
+        const no = el('button', 'btn sm', 'لا'); no.type = 'button';
+        yes.onclick = () => { confirmId = null; act({ action: 'delete', id: m.id }, card); };
+        no.onclick = () => { confirmId = null; render(); };
+        c.append(yes, no); foot.append(c);
+      } else {
+        const lab = el('label', '', 'إلى:'); lab.htmlFor = 'doc-' + m.id;
+        const sel = el('select'); sel.id = 'doc-' + m.id;
+        sel.append(new Option('اختر الدكتور…', ''));
+        docNames.forEach(n => sel.append(new Option(n, n, false, n === m.doctor)));
+        sel.onchange = () => act({ action: 'update', id: m.id, doctor: sel.value }, card);
+        const ap = el('button', 'btn sm approve', m.approved ? 'إلغاء الموافقة' : '✓ موافقة'); ap.type = 'button';
+        ap.onclick = () => act({ action: 'update', id: m.id, approved: !m.approved }, card);
+        const del = el('button', 'btn sm del', 'حذف'); del.type = 'button';
+        del.onclick = () => { confirmId = m.id; render(); };
+        foot.append(lab, sel, ap, del);
+        const typed = (m.typed || '').trim();
+        if (!m.doctor && typed.length > 2 && !docNames.includes(typed)){
+          const fix = el('button', 'addfix', 'أضف «' + typed + '» لقائمة الدكاترة'); fix.type = 'button';
+          fix.onclick = () => { $('newDoc').value = typed; $('newDoc').focus(); $('newDoc').select(); };
+          foot.append(fix);
+        }
+      }
+      card.append(head, body, foot);
+      list.append(card);
+    });
+
+    const docs = $('docs'); docs.textContent = '';
+    if (!state.doctors.length) docs.append(el('p', 'help', 'ما فيه دكاترة للحين.'));
+    state.doctors.forEach(d => {
+      const box = el('div', 'doc');
+      const row = el('div', 'doc-row'); row.append(el('span', '', d.name), el('em', '', (d.approved || 0) + ' رسالة جاهزة'));
+      const lr = el('div', 'linkrow');
+      const inp = el('input'); inp.readOnly = true; inp.value = d.link; inp.setAttribute('aria-label', 'رابط ' + d.name);
+      const cp = el('button', 'copy', 'نسخ'); cp.type = 'button';
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(d.link); toast('انسخ رابط ' + d.name); } catch(_) { inp.select(); toast('انسخ الرابط المظلل'); } };
+      lr.append(inp, cp); box.append(row, lr); docs.append(box);
+    });
+  }
+
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    filter = b.dataset.f; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', x === b)); render();
+  });
+  $('q').addEventListener('input', e => { query = e.target.value; render(); });
+  $('addForm').addEventListener('submit', async e => {
+    e.preventDefault(); const name = $('newDoc').value.trim();
+    if (name.length < 3){ toast(ERR.name); return; }
+    const ok = await call({ action: 'addDoctor', name }).then(apply).catch(() => { toast('ما قدرنا نوصل للشيت.'); return false; });
+    if (ok){ $('newDoc').value = ''; toast('انضاف ' + name); }
+  });
+  $('refresh').onclick = load;
+
+  async function load(){
+    $('refresh').disabled = true;
+    try {
+      const res = await call({ action: 'list' });
+      if (!res || !res.ok){ gate('هالصفحة لأعضاء النادي', 'افتحها من الرابط الخاص اللي وصلك من النادي.'); return; }
+      $('gate').hidden = true; $('ui').hidden = false; apply(res);
+    } catch(_) { gate('ما قدرنا نوصل للشيت', 'تأكد من الإنترنت واضغط تحديث.'); }
+    finally { $('refresh').disabled = false; }
+  }
+
+  if (demo){ $('demoTag').hidden = false; state = { messages: [], doctors: [] }; }
+  if (!demo && !key){ gate('هالصفحة لأعضاء النادي', 'افتحها من الرابط الخاص اللي وصلك من النادي.'); return; }
+  load();
+})();
+</script>
+</body>
+</html>
