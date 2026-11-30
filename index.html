@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>اكتب رسالة لدكتورك</title>
+<meta name="description" content="اكتب رسالة شكر لدكتورك بمناسبة يوم البروفيسور، ونادي العلوم البيولوجية يوصلها له.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  .form{padding:56px 22px 26px 22px;display:flex;flex-direction:column;gap:6px;transform:rotate(-.8deg);transition:transform .6s cubic-bezier(.5,0,.3,1), opacity .5s ease}
+  .field{display:flex;align-items:baseline;gap:10px;padding-right:30px;min-width:0}
+  .field label{font-size:22px;white-space:nowrap}
+  .field input{
+    flex:1;min-width:0;border:0;border-bottom:3px dashed var(--ink);background:transparent;
+    font-family:var(--hand);font-size:clamp(21px,5.4vw,26px);font-weight:700;color:var(--pen);padding:4px 4px 2px;line-height:1.6;border-radius:0;
+  }
+  .field input::placeholder,.msg textarea::placeholder{color:#9a8fa6;font-weight:400}
+  .note{align-self:flex-start;margin:8px 30px 12px 0;font-size:17px;transform:rotate(-1.5deg);display:flex;gap:8px;align-items:flex-start;max-width:calc(100% - 30px)}
+  .note svg{flex:none;margin-top:3px}
+  .msg{padding-right:30px;position:relative}
+  .msg textarea{
+    width:100%;min-height:294px;resize:vertical;border:0;background:transparent;
+    font-family:var(--hand);font-size:clamp(20px,5.2vw,25px);line-height:49px;color:var(--pen);padding:0 4px;
+    background-image:repeating-linear-gradient(180deg,transparent 0 47px,var(--line) 47px 49px);background-attachment:local;
+  }
+  .count{font-family:var(--body);font-size:14px;color:var(--muted);text-align:left;font-variant-numeric:tabular-nums;padding-left:4px}
+  .count.over{color:var(--pink-deep)}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding-right:30px}
+  .err{font-family:var(--body);font-weight:700;font-size:15px;color:var(--pink-deep);min-height:1.4em;margin:0;padding-right:30px}
+  .privacy{font-family:var(--body);font-size:14px;color:var(--muted);margin:0}
+
+  .sending .form{transform:translateY(80px) scale(.55) rotate(-6deg);opacity:0}
+  .done{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(100%,440px);text-align:center;margin-top:20px}
+  .done .env{animation:drop-in .8s cubic-bezier(.2,.9,.25,1.2) both, bob 3.2s ease-in-out .8s infinite}
+  @keyframes drop-in{from{transform:translateY(-120px) rotate(-10deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+  .done h2{margin:0;font-weight:400;font-size:clamp(34px,9vw,48px);color:var(--paper);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
+  .done p{margin:0;font-family:var(--body);font-weight:700;font-size:17px;line-height:1.7;color:var(--night);max-width:36ch}
+
+  @media (min-width: 860px){
+    .form{padding:62px 34px 30px}
+    .done{margin-top:60px}
+  }
+</style>
+</head>
+<body>
+<div class="airmail" aria-hidden="true"></div>
+<main id="app">
+  <header class="intro">
+    <div class="logos">
+      <img src="logo-bsc.png" alt="نادي العلوم البيولوجية - جامعة الكويت">
+      <span>×</span>
+      <img src="logo-msc.png" alt="نادي علوم البحار">
+    </div>
+    <div class="kicker">بمناسبة يوم البروفيسور…</div>
+    <h1>اكتب رسالة<small>لدكتورك</small></h1>
+    <div class="sticker" style="transform:rotate(2deg)">وإحنا نوصلها له 💌</div>
+  </header>
+
+  <section class="panel">
+    <form class="paper form" id="form" novalidate>
+      <span class="tape t1"></span><span class="tape t2"></span>
+
+      <div class="field">
+        <label for="doctor">إلى:</label>
+        <input id="doctor" name="doctor" type="text" maxlength="80" autocomplete="off" placeholder="اسم الدكتور، مثلاً: د. فاطمة العلي" required>
+      </div>
+      <div class="sticker note">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#ff5fa8" stroke="#141018" stroke-width="2.4"/><path d="M10 5.5v5.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.5" fill="#fff"/></svg>
+        <span>تأكد من اسم الدكتور قبل كتابته لضمان وصول الرسالة له</span>
+      </div>
+
+      <div class="msg">
+        <label for="message" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">رسالتك</label>
+        <textarea id="message" name="message" maxlength="800" placeholder="اكتب رسالتك هني…" required></textarea>
+        <div class="count" id="count">0 / 800</div>
+      </div>
+
+      <div class="field">
+        <label for="name">من:</label>
+        <input id="name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="اسمك (اختياري)">
+      </div>
+
+      <p class="err" id="err" role="alert"></p>
+      <div class="actions">
+        <p class="privacy">كل رسالة نراجعها قبل ما توصل للدكتور.</p>
+        <button class="btn pink" id="send" type="submit">♥ أرسل الرسالة</button>
+      </div>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <div class="env" aria-hidden="true">
+        <div class="back"></div>
+        <div class="front">
+          <svg viewBox="0 0 100 69" preserveAspectRatio="none"><path d="M0 69 L50 34 L100 69" fill="none" stroke="#141018" stroke-width="1.2"/></svg>
+        </div>
+        <div class="stamp"><div>KUWAIT · BSC</div></div>
+        <div class="label"><small>إلى</small><span id="toName"></span></div>
+        <div class="flap"><i></i></div>
+        <svg class="seal" viewBox="0 0 78 86">
+          <path d="M39 3 L74 23 L74 63 L39 83 L4 63 L4 23 Z" fill="#ff5fa8" stroke="#141018" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M39 61 C20 48 18 36 24 30 C30 24 37 27 39 33 C41 27 48 24 54 30 C60 36 58 48 39 61 Z" fill="#fff" stroke="#141018" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>وصلت رسالتك!</h2>
+      <p>شكراً لك. بنراجع الرسالة ونوصلها لدكتورك برابط خاص فيه مع رسايل باقي الطلبة.</p>
+      <button class="btn" id="again" type="button">اكتب رسالة لدكتور ثاني</button>
+    </div>
+  </section>
+
+  <div class="sign">نادي العلوم البيولوجية · جامعة الكويت &nbsp;×&nbsp; نادي علوم البحار</div>
+</main>
+<div class="skyline" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const form = document.getElementById('form');
+  const doctor = document.getElementById('doctor');
+  const message = document.getElementById('message');
+  const name = document.getElementById('name');
+  const count = document.getElementById('count');
+  const err = document.getElementById('err');
+  const sendBtn = document.getElementById('send');
+  const done = document.getElementById('done');
+  const MAX = 800;
+
+  function updateCount(){
+    const n = message.value.length;
+    count.textContent = n + ' / ' + MAX;
+    count.classList.toggle('over', n >= MAX);
+  }
+  message.addEventListener('input', updateCount);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.textContent = '';
+    const d = doctor.value.trim(), m = message.value.trim(), n = name.value.trim();
+    if (d.length < 3){ err.textContent = 'اكتب اسم الدكتور اللي تبي توصله الرسالة.'; doctor.focus(); return; }
+    if (m.length < 5){ err.textContent = 'اكتب رسالتك قبل ما ترسلها.'; message.focus(); return; }
+    if (!BSC.api()){ err.textContent = 'الموقع لسه تحت التجهيز، جرّب بعد شوي.'; return; }
+
+    sendBtn.disabled = true; sendBtn.textContent = 'قاعد يرسل…';
+    try {
+      const res = await BSC.send({ doctor: d, message: m, name: n });
+      if (!res || !res.ok) throw new Error('bad');
+      document.getElementById('toName').textContent = d;
+      app.classList.add('sending');
+      await BSC.wait(600);
+      form.hidden = true; done.hidden = false;
+      const r = done.querySelector('.env').getBoundingClientRect();
+      setTimeout(() => BSC.hearts(r.left + r.width / 2, r.top + r.height * 0.6), BSC.reduce ? 0 : 500);
+      done.scrollIntoView({ behavior: BSC.reduce ? 'auto' : 'smooth', block: 'center' });
+    } catch (_) {
+      err.textContent = 'ما وصلت الرسالة. تأكد من الإنترنت وجرّب مرة ثانية.';
+    } finally {
+      sendBtn.disabled = false; sendBtn.textContent = '♥ أرسل الرسالة';
+    }
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    form.reset(); updateCount();
+    app.classList.remove('sending');
+    done.hidden = true; form.hidden = false;
+    window.scrollTo({ top: 0, behavior: BSC.reduce ? 'auto' : 'smooth' });
+    doctor.focus({ preventScroll: true });
+  });
+})();
+</script>
+</body>
+</html>
