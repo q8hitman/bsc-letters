@@ -15,11 +15,18 @@ const DOC = 'الدكاترة';
 const MAX_LEN = 800;
 
 function onOpen() {
+  ensure();
   SpreadsheetApp.getUi()
     .createMenu('📬 رسائل الدكاترة')
     .addItem('تجهيز الشيت (أول مرة بس)', 'setup')
     .addItem('إنشاء روابط الدكاترة', 'makeLinks')
     .addToUi();
+}
+
+// Creates the two tabs the first time anything runs, so no manual setup step is needed.
+function ensure() {
+  const ss = SpreadsheetApp.getActive();
+  if (!ss.getSheetByName(MSG) || !ss.getSheetByName(DOC)) setup();
 }
 
 function setup() {
@@ -71,6 +78,7 @@ function doPost(e) {
     const name = clean(b.name, 60);
     if (doctor.length < 3 || text.length < 5) return out({ ok: false, error: 'missing' });
 
+    ensure();
     const m = SpreadsheetApp.getActive().getSheetByName(MSG);
     m.appendRow([new Date(), doctor, text, name, '']);
     m.getRange(m.getLastRow(), 6).insertCheckboxes();
@@ -87,6 +95,7 @@ function doGet(e) {
   const key = String((e && e.parameter && e.parameter.d) || '').trim();
   if (!/^[a-f0-9]{16,32}$/.test(key)) return out({ ok: false, error: 'notfound' });
 
+  ensure();
   const ss = SpreadsheetApp.getActive();
   const docs = ss.getSheetByName(DOC).getDataRange().getValues().slice(1);
   const row = docs.find(r => String(r[1]) === key);
